@@ -1,0 +1,16 @@
+flowchart TD
+    U([User]) -->|1 — types task text| TI[TodoInput]
+    TI        -->|2 — onAdd callback| App
+    App       -->|3 — appends task to state| App
+    App       -->|4 — useEffect persists| LS[(localStorage)]
+    App       -->|5 — passes updated todos| TL[TodoList]
+    TL        -->|6 — renders item| TItem[TodoItem]
+
+    %% Primary flow: User adds a new task
+    classDef user   fill:#f5a623,stroke:#c27d00,color:#000;
+    classDef module fill:#4a90d9,stroke:#2c6fad,color:#fff;
+    classDef store  fill:#7ed321,stroke:#5a9b18,color:#000;
+
+    class U user;
+    class TI,App,TL,TItem module;
+    class LS store;

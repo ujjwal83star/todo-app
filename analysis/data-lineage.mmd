@@ -1,0 +1,10 @@
+graph LR
+    App -->|read| LS[(localStorage)]
+    App -->|write| LS
+
+    %% Styling
+    classDef module  fill:#4a90d9,stroke:#2c6fad,color:#fff;
+    classDef store   fill:#7ed321,stroke:#5a9b18,color:#000;
+
+    class App module;
+    class LS store;

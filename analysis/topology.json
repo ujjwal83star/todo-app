@@ -1,0 +1,270 @@
+{
+  "system": "Todo App",
+  "root": {
+    "id": "sys",
+    "name": "Todo App",
+    "kind": "system",
+    "children": [
+      {
+        "id": "dom:bootstrap",
+        "name": "Bootstrap",
+        "kind": "domain",
+        "children": [
+          {
+            "id": "main",
+            "name": "main",
+            "kind": "module",
+            "language": "jsx",
+            "loc": 9,
+            "file": "src/main.jsx"
+          }
+        ]
+      },
+      {
+        "id": "dom:state",
+        "name": "State & Logic",
+        "kind": "domain",
+        "children": [
+          {
+            "id": "App",
+            "name": "App",
+            "kind": "module",
+            "language": "jsx",
+            "loc": 42,
+            "file": "src/App.jsx"
+          }
+        ]
+      },
+      {
+        "id": "dom:components",
+        "name": "UI Components",
+        "kind": "domain",
+        "children": [
+          {
+            "id": "TodoInput",
+            "name": "TodoInput",
+            "kind": "module",
+            "language": "jsx",
+            "loc": 24,
+            "file": "src/components/TodoInput.jsx"
+          },
+          {
+            "id": "TodoItem",
+            "name": "TodoItem",
+            "kind": "module",
+            "language": "jsx",
+            "loc": 50,
+            "file": "src/components/TodoItem.jsx"
+          },
+          {
+            "id": "TodoList",
+            "name": "TodoList",
+            "kind": "module",
+            "language": "jsx",
+            "loc": 20,
+            "file": "src/components/TodoList.jsx"
+          }
+        ]
+      },
+      {
+        "id": "dom:data",
+        "name": "Data Stores",
+        "kind": "domain",
+        "children": [
+          {
+            "id": "ds:localStorage",
+            "name": "localStorage",
+            "kind": "datastore"
+          }
+        ]
+      }
+    ]
+  },
+  "edges": [
+    {
+      "source": "App",
+      "target": "TodoInput",
+      "kind": "call"
+    },
+    {
+      "source": "App",
+      "target": "TodoList",
+      "kind": "call"
+    },
+    {
+      "source": "TodoList",
+      "target": "TodoItem",
+      "kind": "call"
+    },
+    {
+      "source": "main",
+      "target": "App",
+      "kind": "call"
+    },
+    {
+      "source": "App",
+      "target": "ds:localStorage",
+      "kind": "read"
+    },
+    {
+      "source": "App",
+      "target": "ds:localStorage",
+      "kind": "write"
+    }
+  ],
+  "entryPoints": [
+    "main"
+  ],
+  "deadEnds": [],
+  "observations": [
+    "App is a single point of coupling — all four CRUD operations (add, edit, delete, toggle) are centralised here; extracting a reducer or context provider would separate concerns before the app scales.",
+    "localStorage is the sole persistence layer with a single writer (App via useEffect); a dedicated storage abstraction would make testing easier and simplify migration to a backend API.",
+    "TodoList is a stateless pass-through component — it holds no state or logic and could be inlined into App, or kept only if list-level features (sorting, filtering, pagination) are planned.",
+    "Callbacks are prop-drilled three levels (App → TodoList → TodoItem); a Context or lightweight global store would eliminate this chain when more components are added.",
+    "No dynamic dispatch or unresolved imports detected — all JSX imports are static relative paths, so this call graph is exact and complete with zero suppressed dead-end candidates."
+  ],
+  "flows": [
+    {
+      "name": "User adds a new task",
+      "persona": "The user (task creator)",
+      "description": "A user types a task description and submits the form; the task appears instantly and survives a page reload.",
+      "steps": [
+        {
+          "label": "User types task text in the input field",
+          "nodes": [
+            "TodoInput"
+          ]
+        },
+        {
+          "label": "Form submit fires onAdd callback up to App",
+          "nodes": [
+            "TodoInput",
+            "App"
+          ]
+        },
+        {
+          "label": "App appends new task object to state",
+          "nodes": [
+            "App"
+          ]
+        },
+        {
+          "label": "useEffect persists updated list to localStorage",
+          "nodes": [
+            "App",
+            "ds:localStorage"
+          ]
+        },
+        {
+          "label": "TodoList re-renders and shows the new TodoItem",
+          "nodes": [
+            "TodoList",
+            "TodoItem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User completes a task",
+      "persona": "The user (task owner)",
+      "description": "A user checks a task's checkbox to mark it done; the item gets a strikethrough and the remaining-count updates.",
+      "steps": [
+        {
+          "label": "User clicks the checkbox on a task",
+          "nodes": [
+            "TodoItem"
+          ]
+        },
+        {
+          "label": "onToggle callback fires up to App with the task id",
+          "nodes": [
+            "TodoItem",
+            "App"
+          ]
+        },
+        {
+          "label": "App flips the completed flag and persists to localStorage",
+          "nodes": [
+            "App",
+            "ds:localStorage"
+          ]
+        },
+        {
+          "label": "Re-render applies completed CSS and recalculates summary",
+          "nodes": [
+            "App",
+            "TodoList",
+            "TodoItem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User edits a task in place",
+      "persona": "The user (task editor)",
+      "description": "A user double-clicks a task label, edits the text inline, and saves — without leaving the page.",
+      "steps": [
+        {
+          "label": "User double-clicks the task label",
+          "nodes": [
+            "TodoItem"
+          ]
+        },
+        {
+          "label": "TodoItem local state switches to editing view",
+          "nodes": [
+            "TodoItem"
+          ]
+        },
+        {
+          "label": "User presses Enter or blurs; onEdit fires with new text",
+          "nodes": [
+            "TodoItem",
+            "App"
+          ]
+        },
+        {
+          "label": "App updates the task and persists to localStorage",
+          "nodes": [
+            "App",
+            "ds:localStorage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User deletes a task",
+      "persona": "The user (task manager)",
+      "description": "A user clicks Delete on a task to permanently remove it from the list.",
+      "steps": [
+        {
+          "label": "User clicks the Delete button on a task",
+          "nodes": [
+            "TodoItem"
+          ]
+        },
+        {
+          "label": "onDelete callback fires up to App with the task id",
+          "nodes": [
+            "TodoItem",
+            "App"
+          ]
+        },
+        {
+          "label": "App filters out the task and persists the updated list",
+          "nodes": [
+            "App",
+            "ds:localStorage"
+          ]
+        },
+        {
+          "label": "TodoList re-renders with one fewer TodoItem",
+          "nodes": [
+            "TodoList",
+            "TodoItem"
+          ]
+        }
+      ]
+    }
+  ]
+}

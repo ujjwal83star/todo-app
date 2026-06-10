@@ -1,0 +1,14 @@
+graph TD
+    %% Entry point highlighted
+    HTML(["index.html\n(entry)"]):::entry
+
+    HTML --> main
+    main --> App
+    App  --> TodoInput
+    App  --> TodoList
+    TodoList --> TodoItem
+
+    classDef entry fill:#f5a623,stroke:#c27d00,color:#000;
+    classDef module fill:#4a90d9,stroke:#2c6fad,color:#fff;
+
+    class main,App,TodoInput,TodoList,TodoItem module;
