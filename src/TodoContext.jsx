@@ -13,6 +13,8 @@ function reducer(state, action) {
       return state.map(t => t.id === action.id ? { ...t, completed: !t.completed } : t)
     case 'EDIT_TODO':
       return state.map(t => t.id === action.id ? { ...t, text: action.text } : t)
+    case 'CLEAR_COMPLETED':
+      return state.filter(t => !t.completed)
     default:
       return state
   }
