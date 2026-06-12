@@ -4,12 +4,18 @@ import TodoList from './components/TodoList'
 import './App.css'
 
 function Summary() {
-  const { todos, remaining } = useTodos()
+  const { todos, remaining, dispatch } = useTodos()
   if (todos.length === 0) return null
+  const completed = todos.length - remaining
   return (
-    <p className="summary">
-      {remaining} of {todos.length} task{todos.length !== 1 ? 's' : ''} remaining
-    </p>
+    <div className="summary">
+      <p>{remaining} of {todos.length} task{todos.length !== 1 ? 's' : ''} remaining</p>
+      {completed > 0 && (
+        <button className="clear-btn" onClick={() => dispatch({ type: 'CLEAR_COMPLETED' })}>
+          Clear completed ({completed})
+        </button>
+      )}
+    </div>
   )
 }
 
